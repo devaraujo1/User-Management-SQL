@@ -1,0 +1,38 @@
+Código 1 
+CREATE OR REPLACE VIEW active_users_view AS
+SELECT 
+    id, 
+    name, 
+    email
+FROM 
+    users
+WHERE 
+    active = true;
+
+
+Código 2
+CREATE OR REPLACE FUNCTION check_user_status(p_id INT) 
+RETURNS TEXT 
+LANGUAGE plpgsql
+AS $$
+DECLARE
+    v_status BOOLEAN; -- Variável para guardar o status que acharmos no banco
+BEGIN
+    -- 1. Buscamos o status (active) do usuário e guardamos na nossa variável
+    SELECT active INTO v_status 
+    FROM users 
+    WHERE id = p_id;
+
+    -- 2. Começamos as validações com IF (Se) e ELSE (Senão)
+    IF v_status IS NULL THEN
+        RETURN 'Usuário não encontrado';
+        
+    ELSIF v_status = true THEN
+        RETURN 'Usuário ativo';
+        
+    ELSE
+        RETURN 'Usuário inativo';
+        
+    END IF;
+END;
+$$;
